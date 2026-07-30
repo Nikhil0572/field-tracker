@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null &&
+             exists(/databases/$(database)/documents/employees/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/employees/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    match /employees/{empId} {
+      allow read: if request.auth != null && (request.auth.uid == empId || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /attendance/{docId} {
+      allow read: if request.auth != null &&
+                     (resource.data.employeeId == request.auth.uid || isAdmin());
+      allow create, update: if request.auth != null &&
+                     (request.resource.data.employeeId == request.auth.uid || isAdmin());
+    }
+
+    match /locationPings/{docId} {
+      allow read: if isAdmin();
+      allow create: if request.auth != null && request.resource.data.employeeId == request.auth.uid;
+    }
+
+    match /alerts/{docId} {
+      allow read: if isAdmin();
+      allow create: if request.auth != null;
+    }
+  }
+}

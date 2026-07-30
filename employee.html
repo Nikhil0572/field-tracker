@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Staff App</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b3d3a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>Field Staff</h1>
+    <div class="sub" id="userLabel">Not logged in</div>
+  </div>
+  <button class="btn btn-secondary" id="logoutBtn" style="display:none;width:auto;padding:8px 14px;font-size:13px;">Logout</button>
+</div>
+
+<div class="container">
+
+  <!-- LOGIN VIEW -->
+  <div class="card" id="loginView">
+    <h3 style="margin-top:0;">Login</h3>
+    <label>Email</label>
+    <input type="email" id="loginEmail" placeholder="employee@company.com">
+    <label>Password</label>
+    <input type="password" id="loginPassword" placeholder="Password">
+    <div id="loginError" style="color:#c0392b;font-size:13px;margin-bottom:10px;"></div>
+    <button class="btn btn-in" id="loginBtn">Login</button>
+  </div>
+
+  <!-- MAIN APP VIEW -->
+  <div id="appView" style="display:none;">
+
+    <div class="warning-box">
+      <strong>Zaroori:</strong> Duty ke dauran is app ko screen par khula rakhein. Agar app band kar diya ya phone lock kiya, to location update hona ruk jayega aur ye "off-duty" jaisa dikh sakta hai. Har visit par punch/check-in zaroor karein.
+    </div>
+
+    <div class="card" id="statusCard">
+      <div id="offDutyPanel">
+        <p style="text-align:center;color:var(--gray-600);margin-top:0;">Aaj abhi tak duty start nahi hui</p>
+        <button class="btn btn-in" id="punchInBtn">Punch In &nbsp;→&nbsp; Duty Shuru Karein</button>
+      </div>
+
+      <div id="onDutyPanel" style="display:none;">
+        <div style="text-align:center;">
+          <span class="status-pill pill-in">ON DUTY</span>
+        </div>
+        <div class="timer" id="timerDisplay">00:00:00</div>
+        <p style="text-align:center;color:var(--gray-600);font-size:13px;margin-top:-6px;">Punch-in time: <span id="punchInTimeLabel"></span></p>
+        <div id="geofenceWarning" style="display:none;" class="alert-box">⚠ Aap apni assigned area se bahar hain</div>
+        <button class="btn btn-out" id="punchOutBtn">Punch Out &nbsp;→&nbsp; Duty Khatam Karein</button>
+      </div>
+
+      <div id="doneTodayPanel" style="display:none;">
+        <p style="text-align:center;color:var(--gray-600);margin-top:0;">Aaj ki duty complete ho chuki hai ✅</p>
+        <div class="grid-2">
+          <div><label>Punch In</label><div id="doneInTime">-</div></div>
+          <div><label>Punch Out</label><div id="doneOutTime">-</div></div>
+        </div>
+        <p style="margin-top:10px;font-size:14px;"><strong>Total kaam kiya:</strong> <span id="doneTotalHours">-</span></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;font-size:15px;">Pichle 7 din</h3>
+      <div id="recentHistory" class="loader">Loading...</div>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="employee.js"></script>
+</body>
+</html>

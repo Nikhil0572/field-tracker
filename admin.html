@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Owner Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>Owner Dashboard</h1>
+    <div class="sub" id="userLabel">Not logged in</div>
+  </div>
+  <button class="btn btn-secondary" id="logoutBtn" style="display:none;width:auto;padding:8px 14px;font-size:13px;">Logout</button>
+</div>
+
+<div class="container">
+
+  <!-- LOGIN VIEW -->
+  <div class="card" id="loginView">
+    <h3 style="margin-top:0;">Admin Login</h3>
+    <label>Email</label>
+    <input type="email" id="loginEmail" placeholder="owner@company.com">
+    <label>Password</label>
+    <input type="password" id="loginPassword" placeholder="Password">
+    <div id="loginError" style="color:#c0392b;font-size:13px;margin-bottom:10px;"></div>
+    <button class="btn btn-in" id="loginBtn">Login</button>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appView" style="display:none;">
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="mapTab">Live Map</button>
+      <button class="tab-btn" data-tab="attendanceTab">Attendance</button>
+      <button class="tab-btn" data-tab="salaryTab">Salary</button>
+      <button class="tab-btn" data-tab="employeesTab">Employees</button>
+    </div>
+
+    <!-- LIVE MAP TAB -->
+    <div class="tab-content" id="mapTab">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="margin:0;font-size:15px;">Aaj ki Live Locations</h3>
+          <button class="btn btn-secondary" id="refreshMapBtn" style="width:auto;padding:8px 14px;font-size:13px;">Refresh</button>
+        </div>
+        <div id="map"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;font-size:15px;">Aaj ka Status</h3>
+        <div id="liveEmployeeList" class="loader">Loading...</div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;font-size:15px;">Recent Alerts (Geofence exit)</h3>
+        <div id="alertsList" class="loader">Loading...</div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE TAB -->
+    <div class="tab-content" id="attendanceTab" style="display:none;">
+      <div class="card">
+        <div class="grid-2">
+          <div><label>From Date</label><input type="date" id="attFrom"></div>
+          <div><label>To Date</label><input type="date" id="attTo"></div>
+        </div>
+        <label>Employee</label>
+        <select id="attEmployeeFilter"><option value="">Sabhi Employees</option></select>
+        <button class="btn btn-in" id="loadAttendanceBtn">Report Dikhayein</button>
+      </div>
+      <div class="card">
+        <div style="overflow-x:auto;">
+          <table id="attendanceTable">
+            <thead><tr><th>Employee</th><th>Date</th><th>Punch In</th><th>Punch Out</th><th>Hours</th><th>Status</th><th>Zone Exit</th></tr></thead>
+            <tbody><tr><td colspan="7" class="loader">Date range chuniye aur report dikhayein</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALARY TAB -->
+    <div class="tab-content" id="salaryTab" style="display:none;">
+      <div class="card">
+        <div class="grid-2">
+          <div><label>From Date</label><input type="date" id="salFrom"></div>
+          <div><label>To Date</label><input type="date" id="salTo"></div>
+        </div>
+        <button class="btn btn-in" id="calcSalaryBtn">Salary Calculate Karein</button>
+      </div>
+      <div class="card">
+        <div style="overflow-x:auto;">
+          <table id="salaryTable">
+            <thead><tr><th>Employee</th><th>Present Days</th><th>Absent Days</th><th>Total Hours</th><th>Daily Rate (₹)</th><th>Salary Bani (₹)</th></tr></thead>
+            <tbody><tr><td colspan="6" class="loader">Date range chuniye aur calculate karein</td></tr></tbody>
+          </table>
+        </div>
+        <button class="btn btn-secondary" id="exportCsvBtn" style="margin-top:14px;">CSV Download Karein</button>
+      </div>
+    </div>
+
+    <!-- EMPLOYEES TAB -->
+    <div class="tab-content" id="employeesTab" style="display:none;">
+      <div class="card">
+        <h3 style="margin-top:0;font-size:15px;">Naya Employee Profile Add Karein</h3>
+        <p style="font-size:12px;color:var(--gray-600);margin-top:-6px;">
+          Pehle Firebase Console &gt; Authentication mein employee ka email/password bana lein, uska UID copy karein, phir yahan neeche profile bharein.
+        </p>
+        <label>Employee ka Naam</label>
+        <input type="text" id="empName" placeholder="Ramesh Kumar">
+        <label>Firebase Auth UID</label>
+        <input type="text" id="empUid" placeholder="Firebase console se copy karein">
+        <label>Phone</label>
+        <input type="text" id="empPhone" placeholder="98XXXXXXXX">
+        <label>Daily Rate (₹)</label>
+        <input type="number" id="empDailyRate" placeholder="500">
+        <p style="font-size:12px;color:var(--gray-600);">Neeche map par click karke employee ki assigned duty area (clinic/lab) set karein:</p>
+        <div id="geoPickerMap" style="height:260px;border-radius:8px;margin-bottom:12px;"></div>
+        <div class="grid-2">
+          <div><label>Latitude</label><input type="text" id="empLat" readonly></div>
+          <div><label>Longitude</label><input type="text" id="empLng" readonly></div>
+        </div>
+        <label>Geofence Radius (meters)</label>
+        <input type="number" id="empRadius" value="500">
+        <button class="btn btn-in" id="saveEmployeeBtn">Employee Save Karein</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;font-size:15px;">Sabhi Employees</h3>
+        <div id="employeeList" class="loader">Loading...</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
